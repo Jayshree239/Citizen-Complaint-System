@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Complaint System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { background: #f5f5f5; }
+        .analytics-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .dashboard-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header-left h1 { margin: 0 0 10px 0; font-size: 2.5em; }
+        .header-left p { margin: 0; opacity: 0.9; }
+        .user-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-action { padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; display: inline-block; background: white; color: #667eea; }
+        .btn-action:hover { background: #f0f0f0; }
+        .btn-secondary { background: rgba(255,255,255,0.2); color: white; border: 2px solid white; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.3); }
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+        .analytics-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .analytics-card h2 { margin-top: 0; color: #2d3748; border-bottom: 3px solid #667eea; padding-bottom: 15px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; }
+        .metric-item { background: linear-gradient(135deg, #f5f5f5 0%, #f9f9f9 100%); padding: 20px; border-radius: 8px; border-left: 5px solid #667eea; }
+        .metric-item h3 { margin: 0 0 10px 0; color: #333; font-size: 1.1em; }
+        .metric-stats p { margin: 8px 0; font-size: 0.95em; color: #666; }
+        .metric-stats strong { color: #667eea; font-weight: 700; }
+        .resolution-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+        .stat-box { text-align: center; padding: 20px; background: linear-gradient(135deg, #f5f5f5 0%, #f9f9f9 100%); border-radius: 8px; border-top: 3px solid #667eea; }
+        .stat-box h3 { margin: 0 0 15px 0; font-size: 0.85em; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+        .big-number { font-size: 2.5em; font-weight: bold; color: #667eea; margin: 0; }
+        .hotspots-list { margin-top: 20px; max-height: 400px; overflow-y: auto; }
+        .hotspot-item { background: #f7fafc; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid #e53e3e; }
+        .hotspot-item h4 { margin: 0 0 5px 0; color: #333; }
+        .hotspot-item p { margin: 5px 0; font-size: 0.9em; color: #666; }
+        #trends-chart, #priority-chart, #status-chart { height: 350px; border-radius: 8px; }
+        .chart-container { background: white; border-radius: 8px; padding: 15px; margin-top: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="analytics-container">
+        <div class="dashboard-header">
+            <div class="header-left">
+                <h1>📊 Analytics Dashboard</h1>
+                <p>Real-time complaint system performance metrics</p>
+            </div>
+            <div class="user-actions">
+                <a href="/citizen_dashboard" class="btn-action btn-secondary">← Dashboard</a>
+                <a href="/admin/complaints" class="btn-action btn-secondary">🔐 Admin</a>
+                <a href="/logout" class="btn-action btn-secondary">Logout</a>
+            </div>
+        </div>
+
+            <!-- Department Performance -->
+            <div class="analytics-card">
+                <h2>🏢 Department Performance</h2>
+                <div class="metrics-grid">
+                    {% for dept, data in metrics.items() %}
+                        <div class="metric-item">
+                            <h3>{{ dept.title() }}</h3>
+                            <div class="metric-stats">
+                                <p>Total: <strong>{{ data.total_complaints }}</strong></p>
+                                <p>Completed: <strong>{{ data.completed }}</strong></p>
+                                <p>Completion: <strong>{{ "%.1f"|format(data.completion_rate) }}%</strong></p>
+                                <p>High Priority: <strong>{{ data.high_priority }}</strong></p>
+                                <p>Avg Time: <strong>{{ data.avg_resolution_time }} days</strong></p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Complaint Trends -->
+            <div class="analytics-card">
+                <h2>📈 Complaint Trends (Last 30 Days)</h2>
+                <div class="chart-container">
+                    <div id="trends-chart"></div>
+                </div>
+            </div>
+
+            <!-- Resolution Time Analytics -->
+            <div class="analytics-card">
+                <h2>⏱️ Resolution Time Analytics</h2>
+                <div class="resolution-stats">
+                    <div class="stat-box">
+                        <h3>Average Resolution</h3>
+                        <p class="big-number">{{ "%.1f"|format(resolution_analytics.avg_resolution_days) }}</p>
+                        <p style="color: #999; font-size: 0.85em;">days</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>Fastest</h3>
+                        <p class="big-number">{{ resolution_analytics.fastest }}</p>
+                        <p style="color: #999; font-size: 0.85em;">days</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>Slowest</h3>
+                        <p class="big-number">{{ resolution_analytics.slowest }}</p>
+                        <p style="color: #999; font-size: 0.85em;">days</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>Total Completed</h3>
+                        <p class="big-number">{{ resolution_analytics.total_completed }}</p>
+                        <p style="color: #999; font-size: 0.85em;">complaints</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaint Hotspots -->
+            <div class="analytics-card">
+                <h2>🔥 Complaint Hotspots</h2>
+                {% if hotspots %}
+                    <div class="hotspots-list">
+                        {% for hotspot in hotspots %}
+                            <div class="hotspot-item">
+                                <h4>📍 {{ hotspot[0] }}</h4>
+                                <p><strong>Count:</strong> {{ hotspot[1].count }} complaints</p>
+                                <p><strong>IDs:</strong> {{ hotspot[1].complaints|join(', ') }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: #999; text-align: center; padding: 20px;">No hotspot data available yet</p>
+                {% endif %}
+            </div>
+
+            <!-- Priority Distribution -->
+            <div class="analytics-card">
+                <h2>🎯 Priority Distribution</h2>
+                <div class="chart-container">
+                    <div id="priority-chart"></div>
+                </div>
+            </div>
+
+            <!-- Status Distribution -->
+            <div class="analytics-card">
+                <h2>📊 Status Distribution</h2>
+                <div class="chart-container">
+                    <div id="status-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Trends Chart
+        const trendsData = {{ trends|tojson }};
+        const trendDates = Object.keys(trendsData);
+        const trendCounts = Object.values(trendsData);
+
+        Plotly.newPlot('trends-chart', [{
+            x: trendDates,
+            y: trendCounts,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: 'Complaints',
+            line: {color: '#667eea', width: 3},
+            marker: {color: '#667eea', size: 6}
+        }], {
+            title: '',
+            xaxis: {title: 'Date', gridcolor: '#e0e0e0'},
+            yaxis: {title: 'Number of Complaints', gridcolor: '#e0e0e0'},
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'white',
+            font: {family: 'Arial, sans-serif', size: 12, color: '#666'}
+        }, {responsive: true});
+
+        // Priority Distribution Chart
+        const priorityData = {
+            'High': {{ priority_distribution['High'] }},
+            'Medium': {{ priority_distribution['Medium'] }},
+            'Low': {{ priority_distribution['Low'] }}
+        };
+
+        Plotly.newPlot('priority-chart', [{
+            values: Object.values(priorityData),
+            labels: Object.keys(priorityData),
+            type: 'pie',
+            marker: {
+                colors: ['#ff6b6b', '#ffa94d', '#51cf66']
+            },
+            textinfo: 'label+percent'
+        }], {
+            title: '',
+            font: {family: 'Arial, sans-serif', size: 12, color: '#666'}
+        }, {responsive: true});
+
+        // Status Distribution Chart
+        const statusData = {
+            'Completed': {{ status_distribution['Completed'] }},
+            'In progress': {{ status_distribution['In progress'] }},
+            'Work assigned': {{ status_distribution['Work assigned'] }},
+            'Complaint received': {{ status_distribution['Complaint received'] }}
+        };
+
+        Plotly.newPlot('status-chart', [{
+            values: Object.values(statusData),
+            labels: Object.keys(statusData),
+            type: 'pie',
+            marker: {
+                colors: ['#51cf66', '#4a9eff', '#ffd43b', '#a78bfa']
+            },
+            textinfo: 'label+percent'
+        }], {
+            title: '',
+            font: {family: 'Arial, sans-serif', size: 12, color: '#666'}
+        }, {responsive: true});
+    </script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - Complaint System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="dashboard-header">
+            <h1>Profile Settings</h1>
+            <a href="{{ url_for('citizen_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+        </header>
+
+        <div class="profile-content">
+            <div class="profile-form">
+                <h2>Update Your Information</h2>
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="name">Full Name:</label>
+                        <input type="text" id="name" name="name" value="{{ current_user.name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number:</label>
+                        <input type="tel" id="phone" name="phone" value="{{ current_user.phone or '' }}" placeholder="+1234567890">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="language">Preferred Language:</label>
+                        <select id="language" name="language" aria-label="Preferred language">
+                            <option value="en" {% if current_user.preferred_language == 'en' %}selected{% endif %}>English</option>
+                            <option value="hi" {% if current_user.preferred_language == 'hi' %}selected{% endif %}>Hindi</option>
+                            <option value="es" {% if current_user.preferred_language == 'es' %}selected{% endif %}>Spanish</option>
+                            <option value="ta" {% if current_user.preferred_language == 'ta' %}selected{% endif %}>Tamil</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notification Preferences:</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="notifications_enabled" {% if current_user.notifications_enabled %}checked{% endif %}>
+                                Enable email notifications
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="sms_enabled" {% if current_user.sms_enabled %}checked{% endif %}>
+                                Enable SMS notifications (for high-priority complaints)
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Update Profile</button>
+                </form>
+            </div>
+
+            <div class="profile-info">
+                <h2>Account Information</h2>
+                <div class="info-item">
+                    <strong>Email:</strong> {{ current_user.email }}
+                </div>
+                <div class="info-item">
+                    <strong>Member Since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') }}
+                </div>
+                <div class="info-item">
+                    <strong>Account Status:</strong> Active
+                </div>
+
+                <div class="notification-status">
+                    <h3>Notification Status</h3>
+                    <p>Email Notifications: <span class="{% if current_user.notifications_enabled %}status-enabled{% else %}status-disabled{% endif %}">
+                        {% if current_user.notifications_enabled %}Enabled{% else %}Disabled{% endif %}
+                    </span></p>
+                    <p>SMS Notifications: <span class="{% if current_user.sms_enabled %}status-enabled{% else %}status-disabled{% endif %}">
+                        {% if current_user.sms_enabled %}Enabled{% else %}Disabled{% endif %}
+                    </span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .profile-form, .profile-info {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .profile-form h2, .profile-info h2 {
+            margin-top: 0;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="tel"]:focus {
+            border-color: #3182ce;
+            outline: none;
+        }
+
+        .checkbox-group {
+            margin-top: 10px;
+        }
+
+        .checkbox-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #2c5282;
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #e2e8f0;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        .info-item strong {
+            color: #4a5568;
+        }
+
+        .notification-status {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .notification-status h3 {
+            margin: 0 0 15px 0;
+            color: #2d3748;
+        }
+
+        .notification-status p {
+            margin: 8px 0;
+            font-size: 0.9em;
+        }
+
+        .status-enabled {
+            color: #38a169;
+            font-weight: bold;
+        }
+
+        .status-disabled {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .profile-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</body>
+</html>

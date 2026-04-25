@@ -1,0 +1,13 @@
+{
+    "python.defaultInterpreterPath": "d:/Hackathon/Citizen-Complaint-System/.venv/Scripts/python.exe",
+    "python.terminal.activateEnvironment": true,
+    "files.associations": {
+        "*.html": "html",
+        "*.css": "css",
+        "*.js": "javascript"
+    },
+    "emmet.includeLanguages": {
+        "jinja-html": "html"
+    },
+    "html.format.templating": true
+}

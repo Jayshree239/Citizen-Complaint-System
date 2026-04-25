@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 data-translate="feedbackTitle">Provide Feedback</h1>
+        {% if error %}
+            <p style="color: red;" data-translate="error">{{ error }}</p>
+        {% else %}
+            <form method="POST">
+                <label for="rating" data-translate="ratingLabel">Rate the service (1-5 stars):</label>
+                <select name="rating" id="rating" required>
+                    <option value="5" data-translate="excellent">⭐⭐⭐⭐⭐ Excellent</option>
+                    <option value="4" data-translate="good">⭐⭐⭐⭐ Good</option>
+                    <option value="3" data-translate="average">⭐⭐⭐ Average</option>
+                    <option value="2" data-translate="poor">⭐⭐ Poor</option>
+                    <option value="1" data-translate="veryPoor">⭐ Very Poor</option>
+                </select>
+                
+                <label for="comment" data-translate="commentLabel">Additional Comments:</label>
+                <textarea name="comment" id="comment" rows="4" data-translate-placeholder="commentPlaceholder" placeholder="Tell us about your experience..."></textarea>
+                
+                <button type="submit" data-translate="submitFeedback">Submit Feedback</button>
+            </form>
+        {% endif %}
+        <a href="/" data-translate="backToHome">Back to Home</a>
+    </div>
+    
+    <script>
+        // Translations for feedback page
+        const feedbackTranslations = {
+            en: {
+                feedbackTitle: "Provide Feedback",
+                error: "Complaint not found",
+                ratingLabel: "Rate the service (1-5 stars):",
+                excellent: "⭐⭐⭐⭐⭐ Excellent",
+                good: "⭐⭐⭐⭐ Good",
+                average: "⭐⭐⭐ Average",
+                poor: "⭐⭐ Poor",
+                veryPoor: "⭐ Very Poor",
+                commentLabel: "Additional Comments:",
+                commentPlaceholder: "Tell us about your experience...",
+                submitFeedback: "Submit Feedback",
+                backToHome: "Back to Home"
+            },
+            hi: {
+                feedbackTitle: "प्रतिक्रिया दें",
+                error: "शिकायत नहीं मिली",
+                ratingLabel: "सेवा को रेट करें (1-5 सितारे):",
+                excellent: "⭐⭐⭐⭐⭐ उत्कृष्ट",
+                good: "⭐⭐⭐⭐ अच्छा",
+                average: "⭐⭐⭐ औसत",
+                poor: "⭐⭐ खराब",
+                veryPoor: "⭐ बहुत खराब",
+                commentLabel: "अतिरिक्त टिप्पणियाँ:",
+                commentPlaceholder: "हमें अपने अनुभव के बारे में बताएं...",
+                submitFeedback: "प्रतिक्रिया दर्ज करें",
+                backToHome: "घर वापस जाएं"
+            },
+            mr: {
+                feedbackTitle: "प्रतिक्रिया द्या",
+                error: "तक्रार सापडली नाही",
+                ratingLabel: "सेवा रेट करा (1-5 तारे):",
+                excellent: "⭐⭐⭐⭐⭐ उत्कृष्ट",
+                good: "⭐⭐⭐⭐ चांगले",
+                average: "⭐⭐⭐ सरासरी",
+                poor: "⭐⭐ वाईट",
+                veryPoor: "⭐ खूप वाईट",
+                commentLabel: "अतिरिक्त टिप्पण्या:",
+                commentPlaceholder: "आम्हाला तुमच्या अनुभवाबद्दल सांगा...",
+                submitFeedback: "प्रतिक्रिया सबमिट करा",
+                backToHome: "घरी परत जा"
+            }
+        };
+
+        // Get language from URL or default to English
+        const urlParams = new URLSearchParams(window.location.search);
+        const lang = urlParams.get('lang') || 'en';
+        
+        function updateFeedbackUILanguage(lang) {
+            const t = feedbackTranslations[lang];
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.dataset.translate;
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.dataset.translatePlaceholder;
+                if (t[key]) {
+                    el.placeholder = t[key];
+                }
+            });
+        }
+        
+        updateFeedbackUILanguage(lang);
+    </script>
+</body>
+</html>

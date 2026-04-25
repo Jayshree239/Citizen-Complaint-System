@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Complaint</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1 data-translate="trackTitle">Complaint Tracking</h1>
+        {% if error %}
+            <p style="color: red;" data-translate="error">{{ error }}</p>
+        {% else %}
+            <div class="tracking-info">
+                <p><strong data-translate="complaintId">Complaint ID:</strong> {{ complaint.id }}</p>
+                <p><strong data-translate="status">Status:</strong> {{ complaint.work_order.status }}</p>
+                <p><strong data-translate="department">Department:</strong> {{ complaint.department }}</p>
+                <p><strong data-translate="priority">Priority:</strong> <span class="priority-{{ complaint.priority_level }}">{{ complaint.priority_level.title() }}</span></p>
+                <p><strong data-translate="estimatedTime">Estimated Resolution Time:</strong> {{ complaint.work_order.estimated_resolution_time }}</p>
+                <p><strong data-translate="complaint">Complaint:</strong> {{ complaint.text }}</p>
+                {% if complaint.acknowledgement %}
+                    <p><strong data-translate="acknowledgement">Acknowledgement:</strong> {{ complaint.acknowledgement }}</p>
+                {% endif %}
+                {% if complaint.media_files %}
+                    <p><strong data-translate="media">Media:</strong></p>
+                    <div>
+                        {% for file in complaint.media_files %}
+                            {% if file.lower().endswith(('.png', '.jpg', '.jpeg', '.gif')) %}
+                                <img src="{{ url_for('uploaded_file', filename=file) }}" alt="{{ file }}" style="max-width: 200px; max-height: 200px;">
+                            {% elif file.lower().endswith(('.mp4', '.webm', '.ogg')) %}
+                                <video controls style="max-width: 200px; max-height: 200px;">
+                                    <source src="{{ url_for('uploaded_file', filename=file) }}" type="video/{{ file.split('.')[-1] }}">
+                                </video>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if complaint.work_order.status == 'Completed' and not complaint.feedback %}
+                    <a href="/feedback/{{ complaint.id }}?lang={{ lang }}" class="feedback-btn" data-translate="provideFeedback">⭐ Provide Feedback</a>
+                {% endif %}
+                {% if complaint.feedback %}
+                    <p><strong data-translate="feedback">Feedback:</strong> {{ complaint.feedback.rating }} stars - {{ complaint.feedback.comment }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+        <a href="/" data-translate="backToHome">Back to Home</a>
+    </div>
+    
+    <script>
+        // Translations for track page
+        const trackTranslations = {
+            en: {
+                trackTitle: "Complaint Tracking",
+                error: "Complaint not found",
+                complaintId: "Complaint ID:",
+                status: "Status:",
+                department: "Department:",
+                priority: "Priority:",
+                estimatedTime: "Estimated Resolution Time:",
+                complaint: "Complaint:",
+                media: "Media:",
+                provideFeedback: "⭐ Provide Feedback",
+                feedback: "Feedback:",
+                backToHome: "Back to Home"
+            },
+            hi: {
+                trackTitle: "शिकायत ट्रैकिंग",
+                error: "शिकायत नहीं मिली",
+                complaintId: "शिकायत आईडी:",
+                status: "स्थिति:",
+                department: "विभाग:",
+                priority: "प्राथमिकता:",
+                estimatedTime: "अनुमानित समाधान समय:",
+                complaint: "शिकायत:",
+                media: "मीडिया:",
+                provideFeedback: "⭐ प्रतिक्रिया दें",
+                feedback: "प्रतिक्रिया:",
+                backToHome: "घर वापस जाएं"
+            },
+            mr: {
+                trackTitle: "तक्रार ट्रॅकिंग",
+                error: "तक्रार सापडली नाही",
+                complaintId: "तक्रार आयडी:",
+                status: "स्थिती:",
+                department: "विभाग:",
+                priority: "प्राधान्य:",
+                estimatedTime: "अंदाजे निराकरण वेळ:",
+                complaint: "तक्रार:",
+                media: "मीडिया:",
+                provideFeedback: "⭐ प्रतिक्रिया द्या",
+                feedback: "प्रतिक्रिया:",
+                backToHome: "घरी परत जा"
+            }
+        };
+
+        // Get language from URL or default to English
+        const urlParams = new URLSearchParams(window.location.search);
+        const lang = urlParams.get('lang') || 'en';
+        
+        function updateTrackUILanguage(lang) {
+            const t = trackTranslations[lang];
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.dataset.translate;
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+        }
+        
+        updateTrackUILanguage(lang);
+    </script>
+</body>
+</html>

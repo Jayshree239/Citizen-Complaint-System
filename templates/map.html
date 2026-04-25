@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Complaints Map</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 data-translate="mapTitle">Nearby Complaints Map</h1>
+        <div id="map" style="height: 500px; width: 100%;"></div>
+        <a href="/" data-translate="backToHome">Back to Home</a>
+    </div>
+    
+    <script>
+        // Translations for map page
+        const mapTranslations = {
+            en: {
+                mapTitle: "Nearby Complaints Map",
+                backToHome: "Back to Home",
+                id: "ID:",
+                department: "Department:",
+                status: "Status:",
+                priority: "Priority:"
+            },
+            hi: {
+                mapTitle: "आस-पास की शिकायतों का नक्शा",
+                backToHome: "घर वापस जाएं",
+                id: "आईडी:",
+                department: "विभाग:",
+                status: "स्थिति:",
+                priority: "प्राथमिकता:"
+            },
+            mr: {
+                mapTitle: "जवळच्या तक्रारींचा नकाशा",
+                backToHome: "घरी परत जा",
+                id: "आयडी:",
+                department: "विभाग:",
+                status: "स्थिती:",
+                priority: "प्राधान्य:"
+            }
+        };
+
+        // Get language from URL or default to English
+        const urlParams = new URLSearchParams(window.location.search);
+        const lang = urlParams.get('lang') || 'en';
+        const t = mapTranslations[lang];
+
+        function updateMapUILanguage(lang) {
+            const t = mapTranslations[lang];
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.dataset.translate;
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+        }
+        
+        updateMapUILanguage(lang);
+
+        const complaints = {{ complaints|tojson }};
+        
+        const map = L.map('map').setView([19.0760, 72.8777], 10); // Default to Mumbai
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        complaints.forEach(complaint => {
+            if (complaint.location) {
+                const [lat, lng] = complaint.location;
+                const marker = L.marker([lat, lng]).addTo(map);
+                marker.bindPopup(`
+                    <strong>${t.id}</strong> ${complaint.id}<br>
+                    <strong>${t.department}</strong> ${complaint.department}<br>
+                    <strong>${t.status}</strong> ${complaint.work_order.status}<br>
+                    <strong>${t.priority}</strong> ${complaint.priority}
+                `);
+            }
+        });
+        
+        if (complaints.length > 0) {
+            const bounds = complaints.map(c => c.location).filter(loc => loc);
+            if (bounds.length > 0) {
+                map.fitBounds(bounds);
+            }
+        }
+    </script>
+</body>
+</html>

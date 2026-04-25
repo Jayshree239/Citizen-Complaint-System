@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Complaints</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .complaints-container {
+            overflow-x: auto;
+        }
+        
+        .complaints-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .complaints-table thead {
+            background: #667eea;
+            color: white;
+        }
+        
+        .complaints-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .complaints-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .complaints-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .complaint-row {
+            display: table-row;
+        }
+        
+        .complaint-id {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .priority-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .status-completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .update-status-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .update-status-form select {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .update-status-form button {
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .update-status-form button:hover {
+            background: #5568d3;
+        }
+        
+        .complaint-text {
+            color: #666;
+            font-size: 13px;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .department-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e0e7ff;
+            color: #3f51b5;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .user-info {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .filter-button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .filter-button:hover {
+            background: #5568d3;
+        }
+        
+        .clear-filters {
+            padding: 10px 20px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            grid-column: 1 / -1;
+        }
+        
+        .media-icon {
+            color: #667eea;
+            cursor: pointer;
+        }
+        
+        .complainant-count {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #fff9c4;
+            color: #f57f17;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="admin-header">
+            <h1>🔐 Admin Complaint Management</h1>
+            <p>Manage and update complaint statuses</p>
+        </header>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="dept-filter">Department</label>
+                <select id="dept-filter" name="department">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if current_filters.department == dept %}selected{% endif %}>
+                        {{ dept.title() }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="status-filter">Status</label>
+                <select id="status-filter" name="status">
+                    <option value="">All Statuses</option>
+                    {% for status in statuses %}
+                    <option value="{{ status }}" {% if current_filters.status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="priority-filter">Priority</label>
+                <select id="priority-filter" name="priority">
+                    <option value="">All Priorities</option>
+                    <option value="high" {% if current_filters.priority == 'high' %}selected{% endif %}>🔴 High</option>
+                    <option value="medium" {% if current_filters.priority == 'medium' %}selected{% endif %}>🟡 Medium</option>
+                    <option value="low" {% if current_filters.priority == 'low' %}selected{% endif %}>🟢 Low</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button class="filter-button" onclick="applyFilters()">Apply Filters</button>
+                <a href="/admin/complaints" class="clear-filters">Clear Filters</a>
+                <a href="/analytics" class="clear-filters" style="background: #4caf50;">View Analytics</a>
+                <a href="/citizen_dashboard" class="clear-filters" style="background: #ff9800;">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Complaints Table -->
+        <div class="complaints-container">
+            <table class="complaints-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Complaint</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>User</th>
+                        <th>Media</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if complaints %}
+                        {% for complaint in complaints %}
+                        <tr class="complaint-row">
+                            <td><span class="complaint-id">#{{ complaint.id }}</span></td>
+                            <td>
+                                <div class="complaint-text">{{ complaint.text[:50] }}...</div>
+                                {% if complaint.complainant_count and complaint.complainant_count > 1 %}
+                                <span class="complainant-count">{{ complaint.complainant_count }} people reported</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="department-tag">{{ complaint.department.title() }}</span>
+                            </td>
+                            <td>
+                                <span class="priority-badge priority-{{ complaint.priority_level }}">
+                                    {{ complaint.priority_level.upper() }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge {% if complaint.work_order.status == 'Completed' %}status-completed{% endif %}">
+                                    {{ complaint.work_order.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="user-info">
+                                    {% if complaint.user_email %}
+                                    {{ complaint.user_email }}
+                                    {% else %}
+                                    <em>Anonymous</em>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if complaint.media_files %}
+                                    <span class="media-icon" title="{{ complaint.media_files|length }} file(s)">
+                                        📎 {{ complaint.media_files|length }}
+                                    </span>
+                                {% else %}
+                                    <span style="color: #ccc;">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form class="update-status-form" onsubmit="updateStatus(event, {{ complaint.id }})">
+                                    <select name="status" required>
+                                        <option value="">Select...</option>
+                                        {% for status in statuses %}
+                                        <option value="{{ status }}" {% if complaint.work_order.status == status %}selected{% endif %}>
+                                            {{ status }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                            No complaints found matching the selected filters.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Stats Footer -->
+        <div style="margin-top: 30px; padding: 20px; background: #f5f5f5; border-radius: 8px; text-align: center;">
+            <h3>Summary</h3>
+            <p>Total Complaints: <strong>{{ complaints|length }}</strong></p>
+        </div>
+    </div>
+
+    <script>
+        function applyFilters() {
+            const dept = document.getElementById('dept-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const priority = document.getElementById('priority-filter').value;
+            
+            let url = '/admin/complaints?';
+            if (dept) url += 'department=' + dept + '&';
+            if (status) url += 'status=' + status + '&';
+            if (priority) url += 'priority=' + priority;
+            
+            window.location.href = url;
+        }
+        
+        function updateStatus(event, complaintId) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const status = form.querySelector('select[name="status"]').value;
+            
+            if (!status) {
+                alert('Please select a status');
+                return;
+            }
+            
+            // Send update request
+            const formData = new FormData();
+            formData.append('status', status);
+            
+            fetch(`/update_status/${complaintId}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Status updated successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update status'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating status');
+            });
+        }
+        
+        // Allow filtering with Enter key
+        document.getElementById('dept-filter').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') applyFilters();
+        });
+        document.getElementById('status-filter').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') applyFilters();
+        });
+        document.getElementById('priority-filter').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') applyFilters();
+        });
+    </script>
+</body>
+</html>

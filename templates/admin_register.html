@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Register - Citizen Complaint System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-panel" role="main" aria-labelledby="admin-register-title">
+            <h1 id="admin-register-title">Register Admin Account</h1>
+            <div class="register-form">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="alert" role="alert">
+                            {% for message in messages %}
+                                <p>{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <form method="POST" aria-label="Admin registration form">
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" name="name" required aria-required="true">
+
+                    <label for="email">Admin Email:</label>
+                    <input type="email" id="email" name="email" required aria-required="true">
+
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+1234567890" aria-label="Phone number">
+
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required aria-required="true" minlength="8">
+
+                    <label for="confirm_password">Confirm Password:</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required aria-required="true" minlength="8">
+
+                    <label for="preferred_language">Preferred Language:</label>
+                    <select id="preferred_language" name="preferred_language" aria-label="Preferred language">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="mr">Marathi</option>
+                    </select>
+
+                    <label for="admin_secret">Admin Registration Code:</label>
+                    <input type="password" id="admin_secret" name="admin_secret" required aria-required="true">
+
+                    <button type="submit">Register Admin</button>
+                </form>
+                <p>Already have an admin account? <a href="{{ url_for('admin_login') }}">Login here</a>.</p>
+                <a href="{{ url_for('index') }}">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
